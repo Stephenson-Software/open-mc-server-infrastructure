@@ -172,7 +172,7 @@ callers (ServerController, WorldUploadService)
 | `GracefulShutdown` | `BroadcastGracefulShutdown` (via `ShutdownService`) |
 | `java.time.Clock` | `Clock.systemUTC()` |
 
-The core is tested on fakes (`src/test/.../server/fakes`), the adapters against the same contracts, and the real process path end to end by `MinecraftServerServiceLifecycleTest`. `ServerArchitectureTest` fails the build if `model`/`core`/`ports` import an adapter. To add a new way of running the server, add one launcher adapter (plus its running-server class) and select it in `MinecraftServerService`.
+The core is tested on fakes (`src/test/.../server/fakes`). `LatestLogFile` is tested against the same contract as its fake (`ServerLogContractTest`), `ProcfsMemoryProbe` on a fixture `/proc` tree, and the console adapters directly against a real named pipe and real child processes (`FifoServerLauncherTest`, Linux only). The real process path is covered end to end by `MinecraftServerServiceLifecycleTest`. `ServerArchitectureTest` fails the build if `model`/`core`/`ports` import an adapter. To add a new way of running the server, add one launcher adapter (plus its running-server class) and select it in `MinecraftServerService`.
 
 ## Building
 
