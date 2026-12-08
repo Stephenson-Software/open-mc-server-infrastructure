@@ -541,7 +541,7 @@ case "$SERVER_TYPE" in
 esac
 validate_environment
 if [ "$SERVER_TYPE" = "arbor" ]; then
-    # shellcheck source=resources/arbor-server.sh
+    # shellcheck disable=SC1090,SC1091  # sourced from /resources in the image; shellchecked as its own file
     source "${ARBOR_SERVER_LIB:-/resources/arbor-server.sh}"
     log "Server type: arbor (official server jar + Arbor agent). Spigot plugins do not apply: DEFAULT_PLUGINS and plugin selection are skipped."
     arbor_setup_server || {
