@@ -29,25 +29,31 @@ public class ShutdownService {
     public void performGracefulShutdown(Runnable stopCommand) {
         log.info("Initiating graceful server shutdown...");
 
-        if (countdownEnabled) {
-            // Warn players before shutdown with countdown
-            log.info("Warning players of impending shutdown...");
+        try {
+            if (countdownEnabled) {
+                // Warn players before shutdown with countdown
+                log.info("Warning players of impending shutdown...");
 
-            messageService.sendMessage("Server is shutting down in 30 seconds!", "MINECRAFT");
-            sleep(10);
+                messageService.sendMessage("Server is shutting down in 30 seconds!", "MINECRAFT");
+                sleep(10);
 
-            messageService.sendMessage("Server is shutting down in 20 seconds!", "MINECRAFT");
-            sleep(10);
+                messageService.sendMessage("Server is shutting down in 20 seconds!", "MINECRAFT");
+                sleep(10);
 
-            messageService.sendMessage("Server is shutting down in 10 seconds!", "MINECRAFT");
-            sleep(5);
+                messageService.sendMessage("Server is shutting down in 10 seconds!", "MINECRAFT");
+                sleep(5);
 
-            messageService.sendMessage("Server is shutting down in 5 seconds!", "MINECRAFT");
-            sleep(5);
+                messageService.sendMessage("Server is shutting down in 5 seconds!", "MINECRAFT");
+                sleep(5);
+            }
+        } catch (RuntimeException e) {
+            // The warnings are best effort. A failed one (for example no alert manager configured, as on
+            // hosted servers) must never skip the stop below: without it the server is killed unsaved.
+            log.warn("Shutdown countdown skipped, stopping now: {}", e.getMessage());
+        } finally {
+            log.info("Sending stop command to Minecraft server...");
+            stopCommand.run();
         }
-
-        log.info("Sending stop command to Minecraft server...");
-        stopCommand.run();
 
         log.info("Server shutdown initiated");
     }
