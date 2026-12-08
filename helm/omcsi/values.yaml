@@ -72,6 +72,10 @@ minecraftWrapper:
   pluginSelection:
     # Defaults to <release>-plugins.
     configMapName: ""
+  # Arbor only (SERVER_TYPE=arbor): name of an optional Secret whose keys become
+  # environment variables of the wrapper container (and so of the server process),
+  # e.g. DSH_API_URL / DSH_LINK_TOKEN for a hosting companion mod. "" disables it.
+  arborLinkSecret: ""
   env:
     MINECRAFT_VERSION: "26.2"
     OPERATOR_UUID: "YOUR_UUID_HERE"

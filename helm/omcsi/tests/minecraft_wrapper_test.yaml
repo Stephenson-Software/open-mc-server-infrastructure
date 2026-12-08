@@ -608,3 +608,34 @@ tests:
               name: my-selection
               optional: true
         documentIndex: 0
+
+  - it: takes optional env from the Arbor link Secret on an Arbor server
+    set:
+      minecraftWrapper.env.MINECRAFT_VERSION: "26.3"
+      minecraftWrapper.env.SERVER_TYPE: arbor
+      minecraftWrapper.arborLinkSecret: dsh-link-token
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].envFrom
+          value:
+            - secretRef:
+                name: dsh-link-token
+                optional: true
+        documentIndex: 0
+
+  - it: ignores the Arbor link Secret on a Spigot server
+    set:
+      minecraftWrapper.arborLinkSecret: dsh-link-token
+    asserts:
+      - notExists:
+          path: spec.template.spec.containers[0].envFrom
+        documentIndex: 0
+
+  - it: adds no envFrom to an Arbor server without a link Secret
+    set:
+      minecraftWrapper.env.MINECRAFT_VERSION: "26.3"
+      minecraftWrapper.env.SERVER_TYPE: arbor
+    asserts:
+      - notExists:
+          path: spec.template.spec.containers[0].envFrom
+        documentIndex: 0

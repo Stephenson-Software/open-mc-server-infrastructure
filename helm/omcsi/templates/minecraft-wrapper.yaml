@@ -57,6 +57,15 @@ spec:
             - name: wrapper
               containerPort: 8092
               protocol: TCP
+          {{- if and (eq (.Values.minecraftWrapper.env.SERVER_TYPE | default "spigot") "arbor") .Values.minecraftWrapper.arborLinkSecret }}
+          # Arbor only: optional env from a Secret written by a hosting control plane
+          # (e.g. DSH_API_URL and DSH_LINK_TOKEN for an Arbor companion mod). Optional, so
+          # the pod starts without it.
+          envFrom:
+            - secretRef:
+                name: {{ .Values.minecraftWrapper.arborLinkSecret | quote }}
+                optional: true
+          {{- end }}
           env:
             - name: MINECRAFT_VERSION
               value: {{ .Values.minecraftWrapper.env.MINECRAFT_VERSION | quote }}

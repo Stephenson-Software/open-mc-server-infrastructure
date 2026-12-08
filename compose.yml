@@ -74,6 +74,9 @@ services:
       - ARBOR_SERVER_JAR_URL=${ARBOR_SERVER_JAR_URL:-}
       - ARBOR_SERVER_JAR_SHA1=${ARBOR_SERVER_JAR_SHA1:-}
       - ARBOR_MODS=${ARBOR_MODS:-}
+      # Optional env for an Arbor companion mod (Kubernetes: minecraftWrapper.arborLinkSecret).
+      - DSH_API_URL=${DSH_API_URL:-}
+      - DSH_LINK_TOKEN=${DSH_LINK_TOKEN:-}
       # World directory. Must match the webapp's WORLD_DIRECTORY below: the webapp
       # lists/deletes worlds under this path while the wrapper installs uploaded
       # worlds there, so a mismatch silently hides uploads from the dashboard.
