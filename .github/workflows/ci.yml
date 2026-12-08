@@ -36,9 +36,10 @@ jobs:
         bash -n rollback.sh
         bash -n trigger-backup.sh
         bash -n resources/post-create.sh
+        bash -n resources/arbor-server.sh
 
         echo "🔍 Running ShellCheck linter..."
-        shellcheck up.sh down.sh upgrade.sh rollback.sh trigger-backup.sh resources/post-create.sh resources/java-for-minecraft.sh scripts/*.sh
+        shellcheck up.sh down.sh upgrade.sh rollback.sh trigger-backup.sh resources/post-create.sh resources/java-for-minecraft.sh resources/arbor-server.sh scripts/*.sh
         
     - name: Validate Docker configuration
       run: |
@@ -525,6 +526,14 @@ jobs:
         echo "☕ Testing JDK selection per Minecraft version..."
         ./scripts/test-java-for-minecraft.sh
         echo "✓ JDK selection per Minecraft version verified"
+
+    # The optional Arbor server type: the default boot is the Spigot boot, the agent argument is
+    # built from the pinned downloads, and a checksum mismatch stops the boot (fail closed).
+    - name: Test Arbor server type
+      run: |
+        echo "🧭 Testing the Arbor server type..."
+        ./scripts/test-arbor-server.sh
+        echo "✓ Arbor server type verified"
 
   python-client-test:
     name: Python Client Tests

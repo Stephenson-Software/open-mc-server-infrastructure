@@ -72,6 +72,10 @@ minecraftWrapper:
   pluginSelection:
     # Defaults to <release>-plugins.
     configMapName: ""
+  # Arbor only (SERVER_TYPE=arbor): name of an optional Secret whose keys become
+  # environment variables of the wrapper container (and so of the server process),
+  # e.g. DSH_API_URL / DSH_LINK_TOKEN for a hosting companion mod. "" disables it.
+  arborLinkSecret: ""
   env:
     MINECRAFT_VERSION: "26.2"
     OPERATOR_UUID: "YOUR_UUID_HERE"
@@ -102,6 +106,21 @@ minecraftWrapper:
     # PLUGINS_DIRECTORY (matched by filename) is left untouched. Empty by
     # default.
     DEFAULT_PLUGINS: ""
+    # Server type: "spigot" (default) or "arbor" (the official server jar plus the Arbor
+    # agent, fetched at boot; Spigot plugins do not apply). With "spigot" none of the ARBOR_*
+    # settings are rendered, so the pod spec is unchanged. With "arbor" every URL needs its
+    # pinned checksum, and a file that does not match is deleted and the boot fails.
+    # MINECRAFT_VERSION must be one Arbor supports (26.3). ARBOR_SERVER_JAR_* is
+    # "downloads.server" of the version's entry in Mojang's version_manifest_v2.json;
+    # ARBOR_MODS is comma-separated "URL|SHA256" entries.
+    SERVER_TYPE: "spigot"
+    ARBOR_AGENT_URL: ""
+    ARBOR_AGENT_SHA256: ""
+    ARBOR_BRIDGE_URL: ""
+    ARBOR_BRIDGE_SHA256: ""
+    ARBOR_SERVER_JAR_URL: ""
+    ARBOR_SERVER_JAR_SHA1: ""
+    ARBOR_MODS: ""
     # Must match webapp.env.WORLD_DIRECTORY: the webapp lists/deletes worlds under
     # this path while the wrapper installs uploaded worlds there, so a mismatch
     # silently hides uploads from the dashboard.

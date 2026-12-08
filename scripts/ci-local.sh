@@ -57,7 +57,7 @@ echo "🔍 Linting shell scripts..."
 if have shellcheck; then
     # Keep this file list in sync with the "Validate shell scripts" step in
     # .github/workflows/ci.yml.
-    shellcheck up.sh down.sh upgrade.sh rollback.sh trigger-backup.sh resources/post-create.sh resources/java-for-minecraft.sh scripts/*.sh
+    shellcheck up.sh down.sh upgrade.sh rollback.sh trigger-backup.sh resources/post-create.sh resources/java-for-minecraft.sh resources/arbor-server.sh scripts/*.sh
     echo "✅ ShellCheck passed"
 else
     skip "ShellCheck (shellcheck is not installed)"
@@ -114,6 +114,14 @@ fi
 echo "☕ Checking JDK selection per Minecraft version..."
 ./scripts/test-java-for-minecraft.sh
 echo "✅ JDK selection per Minecraft version passed"
+
+echo "🧭 Checking the Arbor server type..."
+if have curl; then
+    ./scripts/test-arbor-server.sh
+    echo "✅ Arbor server type passed"
+else
+    skip "Arbor server type test (needs curl)"
+fi
 
 echo "⚙️ Checking environment configuration..."
 test -f sample.env
