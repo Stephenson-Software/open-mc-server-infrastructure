@@ -123,6 +123,14 @@ spec:
               value: {{ .Values.minecraftWrapper.env.PLUGINS_DIRECTORY | quote }}
             - name: DEFAULT_PLUGINS
               value: {{ .Values.minecraftWrapper.env.DEFAULT_PLUGINS | quote }}
+            {{- if eq (.Values.minecraftWrapper.env.SERVER_TYPE | default "spigot") "arbor" }}
+            - name: SERVER_TYPE
+              value: "arbor"
+            {{- range $name := list "ARBOR_AGENT_URL" "ARBOR_AGENT_SHA256" "ARBOR_BRIDGE_URL" "ARBOR_BRIDGE_SHA256" "ARBOR_SERVER_JAR_URL" "ARBOR_SERVER_JAR_SHA1" "ARBOR_MODS" }}
+            - name: {{ $name }}
+              value: {{ index $.Values.minecraftWrapper.env $name | default "" | quote }}
+            {{- end }}
+            {{- end }}
             - name: WORLD_DIRECTORY
               value: {{ .Values.minecraftWrapper.env.WORLD_DIRECTORY | quote }}
             - name: MAX_FILE_UPLOAD_SIZE

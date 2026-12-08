@@ -65,6 +65,15 @@ services:
       - DEPLOY_AUTH_TOKEN=${DEPLOY_AUTH_TOKEN:-}
       - PLUGINS_DIRECTORY=${PLUGINS_DIRECTORY:-/mcserver/plugins}
       - DEFAULT_PLUGINS=${DEFAULT_PLUGINS:-}
+      # Optional Arbor server type (default spigot). See "Arbor server type" in sample.env.
+      - SERVER_TYPE=${SERVER_TYPE:-spigot}
+      - ARBOR_AGENT_URL=${ARBOR_AGENT_URL:-}
+      - ARBOR_AGENT_SHA256=${ARBOR_AGENT_SHA256:-}
+      - ARBOR_BRIDGE_URL=${ARBOR_BRIDGE_URL:-}
+      - ARBOR_BRIDGE_SHA256=${ARBOR_BRIDGE_SHA256:-}
+      - ARBOR_SERVER_JAR_URL=${ARBOR_SERVER_JAR_URL:-}
+      - ARBOR_SERVER_JAR_SHA1=${ARBOR_SERVER_JAR_SHA1:-}
+      - ARBOR_MODS=${ARBOR_MODS:-}
       # World directory. Must match the webapp's WORLD_DIRECTORY below: the webapp
       # lists/deletes worlds under this path while the wrapper installs uploaded
       # worlds there, so a mismatch silently hides uploads from the dashboard.

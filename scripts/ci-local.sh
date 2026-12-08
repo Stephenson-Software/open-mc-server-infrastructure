@@ -115,6 +115,14 @@ echo "☕ Checking JDK selection per Minecraft version..."
 ./scripts/test-java-for-minecraft.sh
 echo "✅ JDK selection per Minecraft version passed"
 
+echo "🧭 Checking the Arbor server type..."
+if have curl; then
+    ./scripts/test-arbor-server.sh
+    echo "✅ Arbor server type passed"
+else
+    skip "Arbor server type test (needs curl)"
+fi
+
 echo "⚙️ Checking environment configuration..."
 test -f sample.env
 grep -q "MINECRAFT_VERSION=" sample.env

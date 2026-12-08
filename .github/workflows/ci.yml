@@ -526,6 +526,14 @@ jobs:
         ./scripts/test-java-for-minecraft.sh
         echo "✓ JDK selection per Minecraft version verified"
 
+    # The optional Arbor server type: the default boot is the Spigot boot, the agent argument is
+    # built from the pinned downloads, and a checksum mismatch stops the boot (fail closed).
+    - name: Test Arbor server type
+      run: |
+        echo "🧭 Testing the Arbor server type..."
+        ./scripts/test-arbor-server.sh
+        echo "✓ Arbor server type verified"
+
   python-client-test:
     name: Python Client Tests
     # Pinned rather than ubuntu-latest: actions/setup-python publishes no 3.9

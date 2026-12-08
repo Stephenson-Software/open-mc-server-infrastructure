@@ -1,8 +1,13 @@
 #!/bin/bash
 set -euo pipefail
 
-SERVER_DIR="/mcserver"
+SERVER_DIR="${SERVER_DIR:-/mcserver}"
 BUILD_DIR="/mcserver-build"
+
+# MINECRAFT_SERVER_PORT (default 25565) exists so a test can run beside another server.
+# SERVER_TYPE selects what runs: "spigot" (default, built into the image) or "arbor" (the
+# official server jar plus the Arbor agent, fetched at boot; see resources/arbor-server.sh).
+SERVER_TYPE="${SERVER_TYPE:-spigot}"
 
 # Function: Log a message with the [SERVER-SETUP] prefix
 log() {
@@ -449,7 +454,7 @@ view-distance=10
 server-ip=
 resource-pack-prompt=
 allow-nether=true
-server-port=25565
+server-port=${MINECRAFT_SERVER_PORT:-25565}
 enable-rcon=true
 sync-chunk-writes=true
 op-permission-level=4
@@ -495,6 +500,10 @@ start_server() {
     export MINECRAFT_SERVER_JAR="spigot-${MINECRAFT_VERSION}.jar"
     export MINECRAFT_SERVER_DIRECTORY="$SERVER_DIR"
     export JAVA_OPTS="${JAVA_OPTS:--Xmx2G -Xms1G}"
+    if [ "$SERVER_TYPE" = "arbor" ]; then
+        MINECRAFT_SERVER_JAR="server-${MINECRAFT_VERSION}.jar"
+        JAVA_OPTS="$JAVA_OPTS $(arbor_javaagent_opt)"
+    fi
     export MINECRAFT_AUTO_START=true
     
     # The server runs on the JDK its version accepts (resources/java-for-minecraft.sh);
@@ -523,10 +532,27 @@ start_server() {
 
 # Main Process
 log "Running server setup script..."
+case "$SERVER_TYPE" in
+    spigot | arbor) ;;
+    *)
+        log "ERROR: SERVER_TYPE must be spigot or arbor, not '${SERVER_TYPE}'."
+        exit 1
+        ;;
+esac
 validate_environment
-setup_server
-install_default_plugins
-reconcile_plugin_selection
+if [ "$SERVER_TYPE" = "arbor" ]; then
+    # shellcheck source=resources/arbor-server.sh
+    source "${ARBOR_SERVER_LIB:-/resources/arbor-server.sh}"
+    log "Server type: arbor (official server jar + Arbor agent). Spigot plugins do not apply: DEFAULT_PLUGINS and plugin selection are skipped."
+    arbor_setup_server || {
+        log "ERROR: Arbor setup failed; not starting the server."
+        exit 1
+    }
+else
+    setup_server
+    install_default_plugins
+    reconcile_plugin_selection
+fi
 setup_ops_file
 accept_eula
 create_server_properties

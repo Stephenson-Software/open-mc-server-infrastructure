@@ -315,6 +315,70 @@ tests:
             value: "https://example.com/a.jar,https://example.com/b.jar"
         documentIndex: 0
 
+  # The Arbor server type is opt-in: the default render must not change a Spigot
+  # tenant's pod spec, so none of its variables appear unless it is selected.
+  - it: renders no Arbor variable by default
+    asserts:
+      - notContains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: SERVER_TYPE
+            value: "arbor"
+        documentIndex: 0
+      - notContains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: ARBOR_AGENT_URL
+            value: ""
+        documentIndex: 0
+
+  - it: renders no Arbor variable for an explicit spigot type
+    set:
+      minecraftWrapper.env.SERVER_TYPE: spigot
+      minecraftWrapper.env.ARBOR_AGENT_URL: https://example.com/agent.jar
+    asserts:
+      - notContains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: ARBOR_AGENT_URL
+            value: https://example.com/agent.jar
+        documentIndex: 0
+
+  - it: passes the Arbor type and its pins to the container
+    set:
+      minecraftWrapper.env.MINECRAFT_VERSION: "26.3"
+      minecraftWrapper.env.SERVER_TYPE: arbor
+      minecraftWrapper.env.ARBOR_AGENT_URL: https://example.com/arbor-agent.jar
+      minecraftWrapper.env.ARBOR_AGENT_SHA256: aaaa
+      minecraftWrapper.env.ARBOR_SERVER_JAR_URL: https://example.com/server.jar
+      minecraftWrapper.env.ARBOR_SERVER_JAR_SHA1: bbbb
+      minecraftWrapper.env.ARBOR_MODS: "https://example.com/m.jar|cccc"
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: SERVER_TYPE
+            value: arbor
+        documentIndex: 0
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: ARBOR_AGENT_URL
+            value: https://example.com/arbor-agent.jar
+        documentIndex: 0
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: ARBOR_SERVER_JAR_SHA1
+            value: bbbb
+        documentIndex: 0
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: ARBOR_MODS
+            value: "https://example.com/m.jar|cccc"
+        documentIndex: 0
+
   # The whitelist toggles are the only way to persist white-list/enforce-whitelist:
   # post-create.sh rewrites server.properties from them on every pod start, so
   # `/whitelist on` in the console does not survive a restart.
