@@ -7,8 +7,10 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import com.openmc.minecraftwrapper.exception.MessageDeliveryException;
 import org.springframework.test.util.ReflectionTestUtils;
 
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
@@ -54,5 +56,24 @@ class ShutdownServiceTest {
         verify(messageService, times(1)).sendMessage("Server is shutting down in 10 seconds!", "MINECRAFT");
         verify(messageService, times(1)).sendMessage("Server is shutting down in 5 seconds!", "MINECRAFT");
         verify(stopCommand, times(1)).run();
+    }
+
+    @Test
+    @DisplayName("Should still stop the server when a countdown message cannot be delivered")
+    void shouldStopWhenCountdownMessageFails() {
+        // Hosted servers have no alert manager: the first warning throws. The stop (and with it the
+        // server's own save) must still happen, at once, without the rest of the countdown.
+        ReflectionTestUtils.setField(shutdownService, "countdownEnabled", true);
+        doThrow(new MessageDeliveryException("no alert manager is configured"))
+                .when(messageService).sendMessage(anyString(), anyString());
+        Runnable stopCommand = mock(Runnable.class);
+
+        long start = System.nanoTime();
+        shutdownService.performGracefulShutdown(stopCommand);
+        long elapsedMs = (System.nanoTime() - start) / 1_000_000;
+
+        verify(stopCommand, times(1)).run();
+        verify(messageService, times(1)).sendMessage(anyString(), anyString());
+        org.junit.jupiter.api.Assertions.assertTrue(elapsedMs < 5_000, "no countdown wait after the failure: " + elapsedMs + " ms");
     }
 }
