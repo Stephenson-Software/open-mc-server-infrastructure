@@ -1126,7 +1126,7 @@ or
 docker compose down
 ```
 
-**Note**: The server includes graceful shutdown handling that automatically warns players before stopping. When a shutdown is initiated, players will receive countdown warnings at 30, 20, 10, and 5 seconds before the server stops. The server then sends the "stop" command to Minecraft, ensuring that plugins save their data properly and preventing data loss that could occur with an abrupt termination. The Docker Compose configuration includes a 45-second grace period to allow sufficient time for the warning sequence and graceful shutdown to complete.
+**Note**: The server includes graceful shutdown handling that automatically warns players before stopping. When a shutdown is initiated, players will receive countdown warnings at 30, 20, 10, and 5 seconds before the server stops. The server then sends the "stop" command to Minecraft, ensuring that plugins save their data properly and preventing data loss that could occur with an abrupt termination. The countdown length is set with `SHUTDOWN_COUNTDOWN_SECONDS` on the wrapper (default 30; warnings go out at that length and then at 30, 20, 10 and 5 seconds where they fall inside it; 0 skips it), and `SHUTDOWN_COUNTDOWN_ENABLED=false` turns it off. The Docker Compose configuration and the Helm chart include a 75-second grace period: the 30-second countdown plus up to 30 seconds for the server to save and stop, with margin. If the countdown is lengthened, the grace period must be raised to match, or the container is killed before the world is saved.
 
 ### Viewing Server Logs
 ```bash

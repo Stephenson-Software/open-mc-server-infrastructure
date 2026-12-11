@@ -31,7 +31,7 @@ spec:
         {{- include "omcsi.labels" . | nindent 8 }}
         {{- include "omcsi.selectorLabels" (dict "root" . "component" "minecraft-wrapper") | nindent 8 }}
     spec:
-      terminationGracePeriodSeconds: 45
+      terminationGracePeriodSeconds: 75
       {{- with .Values.podSecurityContext }}
       securityContext:
         {{- toYaml . | nindent 8 }}
