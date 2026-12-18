@@ -42,7 +42,7 @@ Before submitting a pull request, run the local CI validation script:
 It covers shell script syntax and ShellCheck linting, Docker Compose
 configuration, the nginx configuration test, the shell fixture tests for secret
 references, server JAR replacement, plugin selection, and JDK selection,
-environment and documentation checks, `helm lint`, `helm unittest`,
+environment, documentation and file-permission checks, `helm lint`, `helm unittest`,
 `terraform fmt`/`validate` for all four Terraform targets, the Gradle test suite
 for every module, and the Python client's unit tests.
 

@@ -20,8 +20,9 @@ The main per-PR validation job. It runs the following steps in order:
 
 #### Shell Script Validation
 - **Syntax Checking** (`bash -n`): `up.sh`, `down.sh`, `upgrade.sh`,
-  `rollback.sh`, `trigger-backup.sh`, `resources/post-create.sh`.
-- **ShellCheck Linting**: the same six scripts plus
+  `rollback.sh`, `trigger-backup.sh`, `resources/post-create.sh`,
+  `resources/arbor-server.sh`.
+- **ShellCheck Linting**: the same seven scripts plus
   `resources/java-for-minecraft.sh` and everything under `scripts/*.sh`.
 
 #### Docker Configuration Validation
@@ -51,6 +52,11 @@ in sync when a module is added or removed.
 - Confirms `README.md` exists and contains the expected H1
   (`# Open Minecraft Server Infrastructure`).
 - Confirms `LICENSE` is present.
+
+#### File Permission Validation
+Asserts the executable bit (`test -x`) on `up.sh`, `down.sh`, `upgrade.sh`,
+`rollback.sh`, `trigger-backup.sh` and `resources/post-create.sh`.
+`scripts/ci-local.sh` runs the same assertions — keep the two lists in sync.
 
 #### Helm Chart Linting
 - Sets up Helm and runs `helm lint helm/omcsi --set secrets.rconPassword=ci

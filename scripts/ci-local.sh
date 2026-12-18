@@ -51,6 +51,7 @@ bash -n upgrade.sh
 bash -n rollback.sh
 bash -n trigger-backup.sh
 bash -n resources/post-create.sh
+bash -n resources/arbor-server.sh
 echo "✅ Shell script syntax validation passed"
 
 echo "🔍 Linting shell scripts..."
@@ -138,6 +139,8 @@ test -f LICENSE
 echo "✅ Documentation validation passed"
 
 echo "🔐 Checking file permissions..."
+# Keep this list in sync with the "Validate file permissions" step in
+# .github/workflows/ci.yml.
 test -x up.sh
 test -x down.sh
 test -x upgrade.sh
